@@ -1,0 +1,695 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================================
+% FORMATTING: Times New Roman 12pt, 1.5 line spacing, page numbers
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{times}                    % Times New Roman font
+\usepackage{setspace}                 % Line spacing control
+\onehalfspacing                       % 1.5 line spacing
+
+% Additional packages
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{float}
+\usepackage{array}
+\usepackage{caption}
+
+% Define colors
+\definecolor{primaryblue}{RGB}{41, 65, 114}
+\definecolor{accentgold}{RGB}{196, 164, 101}
+
+% Page numbers in footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Section formatting
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{1em}{}
+
+% Custom highlight box
+\newtcolorbox{highlight}{
+    colback=accentgold!10,
+    colframe=accentgold,
+    boxrule=1pt,
+    arc=2mm,
+    left=5pt, right=5pt, top=5pt, bottom=5pt
+}
+
+\begin{document}
+
+% ============================================================================
+% COVER PAGE
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    
+    % University Logo
+    \includegraphics[width=0.5\textwidth]{all graphs used/image8.png}
+    
+    \vspace{0.8cm}
+    
+    % Department & School
+    {\large\bfseries University of Science and Technology\\
+    Zewail City of Science and Technology\par}
+    \vspace{0.3cm}
+    {\large School of Computational Sciences and Artificial Intelligence\\
+    Department of Computer Science\par}
+    
+    \vspace{1cm}
+    
+    {\Large\bfseries CSAI 498 / CSAI 499\\
+    Graduation Project -- Final Report\\
+    (Fall Semester)\par}
+    
+    \vspace{0.8cm}
+    
+    % Project Title
+    {\LARGE\bfseries Multi-Objective Neuroevolutionary Quantization Framework for Deep Learning Models\par}
+    
+    \vspace{1cm}
+    
+    % Team Number
+    {\large\bfseries Team Number: 34\par}
+    \vspace{0.3cm}
+    {\large Team Name: ThreeA M Quantizer\par}
+    
+    \vspace{0.8cm}
+    
+    % Team Members (Names + IDs) + Program
+    {\large\bfseries Team Members:\par}
+    \vspace{0.3cm}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Name} & \textbf{ID} & \textbf{Program} \\
+        \hline
+        Abdelaziz Elhelaly & 202201827 & DSAI \\
+        \hline
+        Abdelwahab Hassan & 202201281 & DSAI \\
+        \hline
+        Mostafa Nashaat & 202202075 & DSAI \\
+        \hline
+        Abdelrahman Elsayed & 202202049 & DSAI \\
+        \hline
+    \end{tabular}
+    
+    \vspace{0.8cm}
+    
+    % Supervisor Name
+    {\large\bfseries Supervisors:\par}
+    \vspace{0.3cm}
+    {\large 
+    Dr. Mohamed Fakhry Eldin Ghalwash (Main)\\
+    Prof. Ahmed Abdelsamea (Joint)
+    \par}
+    
+    \vspace{0.8cm}
+    
+    % Academic Year
+    {\large\bfseries Academic Year: 2025 / 2026\par}
+    \vspace{0.3cm}
+    {\large Submission Date: January 2026}
+    
+    \vfill
+\end{titlepage}
+
+% ============================================================================
+% TABLE OF CONTENTS
+% ============================================================================
+\tableofcontents
+\newpage
+
+% ============================================================================
+% ABSTRACT (½ page maximum)
+% ============================================================================
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+\textbf{Problem:} Modern deep learning models require substantial computational resources, making deployment on resource-constrained edge devices challenging. Existing quantization methods optimize for single objectives, require extensive manual configuration, and lack systematic approaches to balance competing optimization goals.
+
+\textbf{Proposed Solution:} We propose a novel multi-objective neuroevolutionary quantization framework that leverages genetic algorithms and NSGA-II-based Pareto optimization to automatically discover optimal quantization configurations. The framework balances accuracy, model size, and inference latency through intelligent layer-wise sensitivity analysis and adaptive fitness functions.
+
+\textbf{Key Technologies:} Python, PyTorch 2.0+, DEAP (genetic algorithms), Pymoo (NSGA-II), Weights \& Biases (experiment tracking), with evaluation on CIFAR-10 and ImageNet datasets.
+
+\textbf{Expected Impact:} A robust open-source quantization library enabling efficient deployment of deep learning models on edge devices, advancing quantization research through novel multi-objective optimization techniques, and democratizing AI accessibility across resource-constrained platforms.
+
+\newpage
+
+% ============================================================================
+% 1. INTRODUCTION
+% ============================================================================
+\section{Introduction}
+
+\subsection{Problem Statement}
+
+Modern deep learning models achieve state-of-the-art performance across computer vision, natural language processing, and other domains. However, these models demand substantial computational resources---often requiring hundreds of megabytes of memory and billions of floating-point operations for a single inference.
+
+This computational intensity creates a critical barrier to deployment on resource-constrained devices such as smartphones, IoT sensors, autonomous vehicles, and embedded systems. The scope of this problem encompasses:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Memory Constraints:} Edge devices typically have limited RAM (often $<$1GB), while state-of-the-art models may exceed 500MB.
+    \item \textbf{Computational Constraints:} Mobile processors lack the throughput of datacenter GPUs, leading to unacceptable inference latencies.
+    \item \textbf{Energy Constraints:} Battery-powered devices cannot sustain the power consumption of unoptimized neural network inference.
+    \item \textbf{Configuration Complexity:} The quantization configuration space grows exponentially with model depth, making manual optimization impractical.
+\end{itemize}
+
+Quantization addresses these challenges by reducing numerical precision (e.g., from 32-bit floating-point to 8-bit integers). However, current quantization methodologies exhibit fundamental limitations: single-objective optimization, uniform layer treatment, manual configuration burden, and lack of Pareto-optimal exploration.
+
+\subsection{Motivation}
+
+This problem is significant for multiple stakeholders:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Mobile/IoT Developers:} Cannot deploy advanced AI features due to model size constraints.
+    \item \textbf{Edge Computing Companies:} Face constant trade-offs between performance and hardware costs.
+    \item \textbf{End Users:} Experience degraded performance or battery drain from inefficient AI applications.
+    \item \textbf{Researchers:} Lack unified tools to compare quantization methods fairly.
+    \item \textbf{Environmental Impact:} Inefficient models increase energy consumption and carbon footprint.
+\end{itemize}
+
+The timing is critical: edge AI adoption is accelerating, sustainability concerns are growing, and there is substantial demand for practical quantization solutions that balance multiple optimization objectives simultaneously.
+
+\subsection{Proposed Solution Overview}
+
+We propose a two-phase solution:
+
+\textbf{Phase 1 (Foundation):} A comprehensive quantization library implementing established techniques (Post-Training Quantization, Quantization-Aware Training, Mixed-Precision Quantization) with unified APIs and automated benchmarking.
+
+\textbf{Phase 2 (Core Research):} A novel multi-objective neuroevolutionary framework that treats quantization configuration discovery as an evolutionary optimization problem, using genetic algorithms to explore the configuration space and NSGA-II to ensure Pareto-optimal convergence across accuracy, size, and latency objectives.
+
+\newpage
+
+% ============================================================================
+% 2. LITERATURE REVIEW AND MARKET SURVEY
+% ============================================================================
+\section{Literature Review and Market Survey}
+
+\subsection{Related Academic / Technical Work}
+
+\subsubsection{Post-Training Quantization (PTQ)}
+
+PTQ methods quantize pre-trained models without retraining, offering simplicity but limited accuracy control \cite{banbury2021micronets}. Research has focused on calibration techniques for activation range estimation, but these methods apply uniform bit-widths across layers, ignoring heterogeneous sensitivity.
+
+\subsubsection{Quantization-Aware Training (QAT)}
+
+QAT incorporates quantization effects during training using straight-through estimators for gradient computation. While achieving better accuracy than PTQ, QAT requires full retraining and optimizes for a single configuration without exploring trade-offs.
+
+\subsubsection{Mixed-Precision and Evolutionary Methods}
+
+Recent work has explored mixed-precision quantization \cite{liu2024multi} and Pareto-optimal approaches \cite{wu2025pareto}. However, no existing work combines multi-objective evolutionary optimization with layer-wise sensitivity analysis for automated configuration discovery.
+
+\subsection{Existing Systems and Market Solutions}
+
+\begin{longtable}{|p{3.5cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Tool/Platform} & \textbf{Provider} & \textbf{Capabilities} \\
+\hline
+TensorFlow Lite & Google & PTQ and QAT for mobile deployment \\
+\hline
+PyTorch Quantization & Meta & Native quantization APIs for PyTorch models \\
+\hline
+QKeras & Google Research & Keras-compatible quantization library \cite{qkeras} \\
+\hline
+ONNX Runtime & Microsoft & Cross-platform quantization and optimization \\
+\hline
+TensorRT & NVIDIA & GPU-optimized inference with quantization \\
+\hline
+\caption{Existing Quantization Tools and Platforms}
+\label{tab:market}
+\end{longtable}
+
+\subsection{Comparative Analysis}
+
+\begin{longtable}{|p{2.5cm}|c|c|c|c|c|}
+\hline
+\textbf{Feature} & \textbf{TF Lite} & \textbf{PyTorch} & \textbf{QKeras} & \textbf{TensorRT} & \textbf{Ours} \\
+\hline
+Multi-Objective & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark \\
+\hline
+Evolutionary Search & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark \\
+\hline
+Pareto Analysis & \texttimes & \texttimes & \texttimes & \texttimes & \checkmark \\
+\hline
+Sensitivity Analysis & Limited & Limited & \texttimes & \texttimes & \checkmark \\
+\hline
+Unified API & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+\caption{Comparative Analysis of Quantization Solutions}
+\label{tab:comparison}
+\end{longtable}
+
+\subsection{Identified Gap}
+
+\begin{highlight}
+\textbf{Critical Gap:} No existing solution combines:
+\begin{enumerate}
+    \item Multi-objective evolutionary optimization (NSGA-II)
+    \item Layer-wise Hessian-guided sensitivity analysis
+    \item Automated mixed-precision configuration discovery
+    \item Pareto-optimal trade-off exploration
+\end{enumerate}
+Our project directly addresses this gap.
+\end{highlight}
+
+\newpage
+
+% ============================================================================
+% 3. REQUIREMENTS ANALYSIS
+% ============================================================================
+\section{Requirements Analysis}
+
+\subsection{Functional Requirements}
+
+\begin{longtable}{|p{1.2cm}|p{4cm}|p{8.5cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
+\hline
+FR-1 & PTQ Implementation & Implement post-training quantization with configurable bit-widths (2, 4, 8-bit) for weights and activations \\
+\hline
+FR-2 & QAT Implementation & Implement quantization-aware training with straight-through estimator for gradient computation \\
+\hline
+FR-3 & Mixed-Precision Support & Enable layer-specific bit-width assignment with configurable granularity \\
+\hline
+FR-4 & Calibration Module & Process calibration data for activation range estimation using min-max and percentile methods \\
+\hline
+FR-5 & Unified API & Provide consistent interface across all quantization methods \\
+\hline
+FR-6 & Model Export & Support ONNX and TFLite export formats for deployment \\
+\hline
+FR-7 & Benchmarking System & Automated measurement of accuracy, model size, and inference latency \\
+\hline
+FR-8 & Sensitivity Analysis & Compute layer-wise sensitivity metrics using gradient and Hessian approximations \\
+\hline
+FR-9 & Genetic Algorithm Engine & Implement population-based evolutionary search with selection, crossover, and mutation operators \\
+\hline
+FR-10 & NSGA-II Integration & Implement non-dominated sorting and crowding distance for Pareto optimization \\
+\hline
+FR-11 & Fitness Functions & Develop multi-objective fitness functions for accuracy, size, and latency trade-offs \\
+\hline
+FR-12 & Pareto Visualization & Generate 2D/3D visualizations of Pareto-optimal solution sets \\
+\hline
+\caption{Functional Requirements}
+\label{tab:fr}
+\end{longtable}
+
+\subsection{Non-Functional Requirements}
+
+\begin{longtable}{|p{1.2cm}|p{3cm}|p{9.5cm}|}
+\hline
+\textbf{ID} & \textbf{Category} & \textbf{Description} \\
+\hline
+NFR-1 & Performance & Evolutionary search should converge within 100 generations; single model evaluation $<$60 seconds \\
+\hline
+NFR-2 & Scalability & Support models up to 100M parameters; populations up to 100 individuals \\
+\hline
+NFR-3 & Usability & Clear API documentation; example notebooks; command-line interface \\
+\hline
+NFR-4 & Reliability & Reproducible results with fixed random seeds; checkpoint/resume capability \\
+\hline
+NFR-5 & Security & No external data transmission; local-only execution \\
+\hline
+\caption{Non-Functional Requirements}
+\label{tab:nfr}
+\end{longtable}
+
+\newpage
+
+% ============================================================================
+% 4. SYSTEM DESIGN
+% ============================================================================
+\section{System Design}
+
+\subsection{Overall System Architecture}
+
+Figure~\ref{fig:architecture} presents the high-level system architecture showing the flow from input models through quantization and evolutionary optimization to Pareto-optimal output configurations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{all graphs used/image12.png}
+\caption{High-level system architecture showing input models/data flow through core quantization pipeline and NSGA-II optimization to produce Pareto-optimal configurations.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Component Breakdown}
+
+\textbf{1. Input Layer:}
+\begin{itemize}
+    \item User Model \& Configuration: PyTorch 2.0+ pre-trained FP32 models with user-defined constraints
+    \item Datasets: Torchvision-loaded benchmarks (CIFAR-10, ImageNet subset) for training and calibration
+\end{itemize}
+
+\textbf{2. Core Quantization Library:}
+\begin{itemize}
+    \item Layer-wise Sensitivity Analysis: PyTorch Autograd-based gradient/Hessian computation
+    \item PTQ/QAT Modules: Quantization engines using PyTorch Quantization API
+    \item Benchmarking Module: Accuracy, size, and latency measurement
+\end{itemize}
+
+\textbf{3. Neuroevolutionary Framework:}
+\begin{itemize}
+    \item Genetic Algorithm Engine (DEAP): Population management, genetic operators
+    \item Fitness Evaluation: Multi-dimensional fitness computation
+    \item NSGA-II Optimizer (Pymoo): Non-dominated sorting, crowding distance
+\end{itemize}
+
+\textbf{4. Output Layer:}
+\begin{itemize}
+    \item Experiment Tracking: Weights \& Biases integration
+    \item Pareto Visualization: Matplotlib/Seaborn plots
+    \item Model Export: ONNX/TFLite serialization
+\end{itemize}
+
+\subsection{Design Decisions and Rationale}
+
+\begin{longtable}{|p{4cm}|p{4cm}|p{5.5cm}|}
+\hline
+\textbf{Decision} & \textbf{Choice} & \textbf{Rationale} \\
+\hline
+Primary Framework & PyTorch 2.0+ & Native quantization support, research dominance, team expertise \\
+\hline
+Evolutionary Library & DEAP & Comprehensive GA implementation, well-maintained, flexible operators \\
+\hline
+Multi-Objective Optimizer & Pymoo & NSGA-II implementation, Pareto analysis tools, visualization \\
+\hline
+Experiment Tracking & Weights \& Biases & Real-time monitoring, free academic tier, collaborative features \\
+\hline
+\caption{Key Design Decisions and Rationale}
+\label{tab:decisions}
+\end{longtable}
+
+\subsection{Program-Specific Focus: DSAI}
+
+As a Data Science and AI project, we emphasize the following aspects:
+
+\subsubsection{Data Lifecycle}
+
+\begin{enumerate}
+    \item \textbf{Data Collection:} Utilize standard benchmarks (CIFAR-10, ImageNet subset) via Torchvision
+    \item \textbf{Preprocessing:} Standard normalization, augmentation pipelines for training data; calibration subset extraction for PTQ
+    \item \textbf{Modeling:} Pre-trained CNN architectures (ResNet-18, MobileNetV2) as quantization targets
+    \item \textbf{Evaluation:} Top-1/Top-5 accuracy, model size (MB), inference latency (ms)
+\end{enumerate}
+
+\subsubsection{ML/AI Models and Justification}
+
+\begin{itemize}
+    \item \textbf{Genetic Algorithms:} Selected for global search capability in discrete configuration spaces
+    \item \textbf{NSGA-II:} Industry-standard multi-objective optimizer with proven convergence properties
+    \item \textbf{Hessian Analysis:} Second-order sensitivity provides better layer importance estimates than first-order gradients alone
+\end{itemize}
+
+\subsubsection{Feature Engineering and Evaluation Metrics}
+
+\begin{itemize}
+    \item \textbf{Genome Encoding:} Each layer encoded as (bit-width, symmetric/asymmetric, per-channel/per-tensor)
+    \item \textbf{Fitness Metrics:} Accuracy loss ($\mathcal{L}_{acc}$), model size ($\mathcal{M}_{size}$), inference latency ($\mathcal{T}_{lat}$)
+    \item \textbf{Pareto Quality:} Hypervolume indicator, spacing metric, number of non-dominated solutions
+\end{itemize}
+
+\subsubsection{Model Integration}
+
+The neuroevolutionary optimizer integrates with the quantization library through a well-defined interface:
+\begin{equation}
+\text{Configuration } \mathbf{c} \xrightarrow{\text{Quantize}} \text{Model}_q \xrightarrow{\text{Evaluate}} F(\mathbf{c}) = [\mathcal{L}_{acc}, \mathcal{M}_{size}, \mathcal{T}_{lat}]
+\end{equation}
+
+\newpage
+
+% ============================================================================
+% 5. PROJECT TIMELINE (NEXT SEMESTER)
+% ============================================================================
+\section{Project Timeline (Spring 2026 Semester)}
+
+\subsection{Phases, Milestones, and Deliverables}
+
+\begin{longtable}{|p{2cm}|p{4cm}|p{5cm}|p{3cm}|}
+\hline
+\textbf{Week} & \textbf{Phase} & \textbf{Deliverables} & \textbf{Lead} \\
+\hline
+1--2 & Foundation Completion & Complete PTQ/QAT, benchmarking system & Abdelwahab \\
+\hline
+3--4 & Mathematical Research & Multi-objective formulation, fitness functions document & Mostafa \\
+\hline
+5--6 & Algorithm Design & Genome encoding, genetic operators implementation & Abdelaziz \\
+\hline
+7--8 & NSGA-II Implementation & Non-dominated sorting, Pareto generation & Mostafa \\
+\hline
+9--10 & Integration \& Tuning & Integrated framework, hyperparameter optimization & Abdelrahman \\
+\hline
+11--12 & Experimental Validation & CIFAR-10 results, baseline comparisons & All \\
+\hline
+13 & ImageNet Evaluation & Large-scale validation results & All \\
+\hline
+14 & Documentation \& Defense & Final report, presentation, demo & All \\
+\hline
+\caption{Spring 2026 Project Timeline}
+\label{tab:timeline}
+\end{longtable}
+
+\subsection{Key Milestones}
+
+\begin{enumerate}
+    \item \textbf{Week 2:} Core quantization library complete
+    \item \textbf{Week 4:} Mathematical formulation finalized
+    \item \textbf{Week 8:} NSGA-II implementation complete
+    \item \textbf{Week 10:} Full framework integrated
+    \item \textbf{Week 13:} All experiments complete
+    \item \textbf{Week 14:} Final defense ready
+\end{enumerate}
+
+\newpage
+
+% ============================================================================
+% 6. CHALLENGES AND SOLUTIONS
+% ============================================================================
+\section{Challenges and Solutions}
+
+\subsection{Technical Challenges}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Multi-Objective Formulation Complexity:} Deriving appropriate objective functions that accurately capture quantization trade-offs requires careful mathematical formulation and empirical validation.
+    
+    \item \textbf{Computational Expense:} Each fitness evaluation requires model quantization and accuracy assessment, making large populations computationally prohibitive.
+    
+    \item \textbf{Convergence Guarantees:} Ensuring the evolutionary search converges to quality Pareto fronts within reasonable time/generations.
+    
+    \item \textbf{Generalization:} Ensuring evolved configurations generalize beyond calibration data to unseen test samples.
+\end{enumerate}
+
+\subsection{Organizational / Team Challenges}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Skill Distribution:} Different team members have varying expertise in optimization, quantization, and systems integration.
+    
+    \item \textbf{Coordination:} Parallel development of library and framework requires careful interface definition.
+    
+    \item \textbf{Resource Access:} GPU availability for large-scale experiments may be limited.
+\end{enumerate}
+
+\subsection{Mitigation Strategy}
+
+\begin{longtable}{|p{5cm}|p{8.5cm}|}
+\hline
+\textbf{Challenge} & \textbf{Mitigation} \\
+\hline
+Formulation complexity & Phased approach: start with 2 objectives, extend to 3; bi-weekly supervisor reviews \\
+\hline
+Computational expense & Population caching, surrogate models, early stopping, smaller models during development \\
+\hline
+Convergence guarantees & Use established NSGA-II with proven properties; monitor hypervolume indicator \\
+\hline
+Generalization & Hold-out validation set; cross-validation of evolved configurations \\
+\hline
+Skill distribution & Weekly knowledge-sharing sessions; pair programming for complex components \\
+\hline
+Coordination & Define stable APIs early; integration tests; weekly sync meetings \\
+\hline
+GPU access & Multiple cloud options (Colab Pro, Kaggle); prioritize CIFAR-10 experiments \\
+\hline
+\caption{Challenge Mitigation Strategies}
+\label{tab:mitigation}
+\end{longtable}
+
+\newpage
+
+% ============================================================================
+% 7. WORK SUMMARY (FALL SEMESTER)
+% ============================================================================
+\section{Work Summary (Fall Semester)}
+
+\subsection{Research Completed}
+
+The team completed comprehensive literature review covering:
+\begin{itemize}
+    \item Neural network quantization theory (PTQ, QAT, mixed-precision, knowledge distillation)
+    \item Evolutionary computation (genetic algorithms, selection strategies, genetic operators)
+    \item Multi-objective optimization (Pareto optimality, NSGA-II, hypervolume metrics)
+    \item Deep learning optimization (gradient-based sensitivity, Hessian analysis)
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image1.png}
+\caption{Project workflow evolution timeline showing Jira issue creation and task progression.}
+\label{fig:timeline}
+\end{figure}
+
+\subsection{Design Artifacts Produced}
+
+\begin{itemize}
+    \item System architecture design (Figure~\ref{fig:architecture})
+    \item API specification for quantization library
+    \item Work Breakdown Structure for all project phases (Figures~\ref{fig:wbs1}--\ref{fig:wbs7})
+    \item Risk analysis and mitigation strategies
+    \item Development environment setup with CI/CD pipeline configuration
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image9.png}
+\caption{WBS: Research \& Requirements Analysis phase.}
+\label{fig:wbs1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image2.png}
+\caption{WBS: Design \& Planning phase.}
+\label{fig:wbs2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image7.png}
+\caption{WBS: Implementation Phase 1 (Quantization Library).}
+\label{fig:wbs3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image11.png}
+\caption{WBS: Implementation Phase 2 (Neuroevolution).}
+\label{fig:wbs4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image4.png}
+\caption{WBS: Testing \& Evaluation phase.}
+\label{fig:wbs5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{all graphs used/image6.png}
+\caption{WBS: Final Experiments phase.}
+\label{fig:wbs6}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image13.png}
+\caption{WBS: Documentation \& Delivery phase.}
+\label{fig:wbs7}
+\end{figure}
+
+\subsection{Individual Team Member Contributions}
+
+\begin{longtable}{|p{4cm}|p{3.5cm}|p{6cm}|}
+\hline
+\textbf{Team Member} & \textbf{Role} & \textbf{Fall Contributions} \\
+\hline
+Abdelaziz Elhelaly & Project Lead & GA and optimization theory research; project coordination; supervisor communication \\
+\hline
+Abdelwahab Hassan & Quantization Specialist & Quantization techniques literature review; PTQ/QAT analysis; API design \\
+\hline
+Mostafa Nashaat & Multi-Objective Lead & NSGA-II research; Pareto optimization theory; fitness function design \\
+\hline
+Abdelrahman Elsayed & Integration \& Testing & System architecture design; integration planning; CI/CD setup \\
+\hline
+\caption{Individual Team Member Contributions}
+\label{tab:contributions}
+\end{longtable}
+
+\newpage
+
+% ============================================================================
+% REFERENCES (IEEE Format)
+% ============================================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{thebibliography}{99}
+
+\bibitem{qkeras}
+Google Research, ``QKeras: Quantization Library for Keras,''
+GitHub Repository, 2024.
+[Online]. Available: \url{https://github.com/google/qkeras}
+
+\bibitem{banbury2021micronets}
+C. Banbury \textit{et al.},
+``MicroNets: Neural Network Architectures for Deploying TinyML Applications on Commodity Microcontrollers,''
+\textit{arXiv preprint arXiv:2106.07611}, 2021.
+[Online]. Available: \url{https://arxiv.org/pdf/2106.07611}
+
+\bibitem{liu2024multi}
+Y. Liu, Z. Wang, and H. Chen,
+``Multi-Objective Optimization for Neural Network Quantization,''
+\textit{IEEE Trans. Neural Netw. Learn. Syst.}, 2024.
+DOI: 10.1109/TNNLS.2024.10371852
+
+\bibitem{wu2025pareto}
+Z. Wu, J. Zhang, and L. Chen,
+``Pareto-Optimal Quantization: Balancing Accuracy and Efficiency in Deep Neural Networks,''
+\textit{arXiv preprint arXiv:2501.03095}, 2025.
+[Online]. Available: \url{https://arxiv.org/abs/2501.03095}
+
+\end{thebibliography}
+
+\newpage
+
+% ============================================================================
+% APPENDIX
+% ============================================================================
+\appendix
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+
+\subsection*{A. GitHub Repository}
+
+\textbf{Repository URL:} \url{https://github.com/XMostafaNashaatX/ThreeA-M-Quantizer}
+
+\subsection*{B. Team Contact Information}
+
+\begin{itemize}
+    \item Abdelaziz Elhelaly: s-abdelaziz.eleisawy@zewailcity.edu.eg
+    \item Abdelwahab Hassan: s-abdelwahab.abdelkawy@zewailcity.edu.eg
+    \item Mostafa Nashaat: s-mostafa.abdelhameed@zewailcity.edu.eg
+    \item Abdelrahman Elsayed: s-abdulrahman.hassan@zewailcity.edu.eg
+\end{itemize}
+
+\subsection*{C. Data Flow Diagram}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{all graphs used/image3.png}
+\caption{Detailed data flow from FP32 model through sensitivity analysis and evolutionary optimization to final quantized model export.}
+\label{fig:dataflow}
+\end{figure}
+
+\end{document}

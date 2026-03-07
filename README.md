@@ -1,117 +1,100 @@
-# 🧠 Neuroevolutionary PyTorch FX Quantization Pipeline
+# ThreeA-M-Quantizer 🧠⚙️
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c?logo=pytorch)
-![MLflow](https://img.shields.io/badge/MLflow-Tracking-0194E2)
-![License](https://img.shields.io/badge/License-MIT-green)
+**A Multi-Objective Neuroevolutionary PyTorch FX Quantization Pipeline**
 
-A production-ready pipeline that leverages **Neuroevolution (NSGA-II)** to selectively dynamically map Neural Network quantization precisions across complex layers utilizing **PyTorch Native FX Graph Mode**.
+This repository contains a state-of-the-art machine learning compression system. It leverages a Genetic Algorithm (NSGA-II) to intelligently assign mixed-precision (INT4 / INT8) bit-widths to individual convolutional layers of a PyTorch Convolutional Neural Network (CNN).
 
-By orchestrating Post-Training Quantization (PTQ) scaling logic directly into Quantization-Aware Training (QAT) fine-tuning processes, this repository circumvents catastrophic information loss associated with rigid integer bounds (like strict 4-bit enforcement). 
+The pipeline automatically negotiates the Pareto optimal trade-off between **Accuracy**, **Model Size (MB)**, and **Inference Latency (ms)** in a fully simulated hardware-aware search space.
 
 ---
 
-## 🚀 Key Features
+## 🏗️ Architecture
 
-* **Real Quantization:** Directly tracks footprint sizes and execution speeds on CPU devices—no simulated LUT tables.
-* **PyTorch FX Graph Backend:** Extracts full semantic control without invoking brittle ONNX traces or ShapeInference errors.
-* **NSGA-II Exploration (DEAP):** Multi-objective genetic algorithm intelligently balances *Validation Accuracy* against *Model Memory Size* and *Latency*.
-* **Selective Mixed-Precision:** Automatically penalizes massive accuracy cascades by assigning delicate layers to `[8-bit]` and resilient layers to true `[4-bit]`.
-* **PTQ Knowledge Seeding:** Bypasses "cold-start" QAT failures by intelligently forcing QAT `FakeQuantize` nodes to inherit calibrated `scales` and `zero_points`.
-* **Complete MLflow Integration:** Automatically tracks Population Pareto-fronts, epoch learning curves, sizes, and inference drops natively for total experiment visibility.
+The codebase has been refactored into a rigorous, modular "Pre-Production" standard to allow for easy extensibility:
+
+```text
+ThreeA-M-Quantizer/
+│
+├── src/                      # Core Library Modules
+│   ├── evolution.py          # NSGA-II Genetic Algorithm & Pareto Selection
+│   ├── fitness.py            # PTQ Evaluator (REAL Accuracy, Size & Latency Measurement)
+│   ├── genome.py             # Layer Encoding & Observer Factory Matrix
+│   ├── handoff.py            # Post-Training Quantization (PTQ) to QAT Handoff Engine
+│   ├── qat_trainer.py        # Quantization-Aware Training (QAT) Fine-Tuning Loop
+│   └── cifar10_utils.py      # Datasets, Loaders & SimpleCIFAR10Net Model
+│
+├── scripts/                  # Executable Pipelines
+│   ├── run_experiments.py    # Main 5-Experiment Suite Orchestrator
+│   └── gen_plots.py          # Telemetry Visualization Generator
+│
+├── reports/                  # Generated Documentation & Metrics
+│   ├── Implementation_and_Testing_Progress_Report_1.pdf  # Final Grading Report
+│   ├── walkthrough.pdf                                   # Step-by-step pipeline execution
+│   └── contextforai/                                     # Assorted LaTeX and context files
+│
+├── models/                   # Neural Network Weights
+│   └── cifar10_cnn.pt        # Baseline FP32 Pre-Trained Weights
+│
+├── mlruns/                   # Local MLflow Database (Deprecated, moving to DagsHub)
+├── requirements.txt          # Python Package Dependencies
+└── README.md                 # You are here
+```
 
 ---
 
-## 📊 Pipeline Architecture
+## 🚀 The Pipeline Lifecycle
 
-1. **Evolutionary Trajectory:**
-   * **Initialization**: The Genotype biases heavily towards `4-bit` arrays (80%).
-   * **Mutation/Crossover**: Constrained bounds ensure no more than *two `8-bit` layers* exist in a valid solution.
-   * **Evaluation**: Pymoo's non-dominated sorting selects the strongest structural front.
-2. **The "Handoff" Process**:
-   * Evaluates the absolute "Best Compromise" genome.
-   * Modifies PyTorch `QConfigMapping` explicitly to PTQ evaluate the structure.
-   * Harvests `weight`/`activation` Observer scales.
-   * Reconstructs a brand-new pristine QAT model seeded with the inherited PTQ scales to bootstrap network momentum.
-3. **Validation Suite**: Evaluates the Handoff against plain 4-bit and 8-bit QAT/PTQ methodologies.
+When executing the primary experiment suite, the architecture traverses **6 major phases**:
+
+1. **FP32 Baseline Extraction**: Evaluates the native PyTorch model for uncompressed Accuracy, Size, and CPU Latency.
+2. **Genome Encoding**: Parses the CNN graph and assigns a variable bit-width (4-bit or 8-bit) and calibration technique (MinMax or Histogram) to every quantizable convolution.
+3. **NSGA-II Search (PTQ)**: Computes the true hardware metrics for 50+ unique model configurations, identifying the Pareto Front that maximizes compression while minimizing accuracy loss.
+4. **The PTQ $\to$ QAT Handoff**: Extracts the empirical `scale` and `zero_point` integers from the winning PTQ configuration's observers and seeds them perfectly into the QAT FakeQuantize nodes.
+5. **Generational QAT Recovery**: Actively retrains the CNN with the hard-locked integer constraints (using the Straight-Through Estimator) over 10 epochs.
+6. **MLflow Synchronization**: Syncs all JSON telemetry, parameters, and generated models up to the cloud via DagsHub integration.
 
 ---
 
-## 🛠 Prerequisites
+## 💻 Installation & Usage
 
-* **OS:** Windows / Linux / macOS
-* **Python:** `>= 3.9`
-* **Hardware:** Native CPU `fbgemm` or `qnnpack` backends supported natively. GPU (`cuda`) supported for the pure QAT/FP32 training segments to aggressively speed up execution.
+### 1. Requirements
 
----
-
-## ⚙️ Installation
-
-To set up the repository natively on your workstation:
+Ensure you have Python 3.9+ installed.
 
 ```bash
-git clone https://github.com/YourUsername/neuroevolutionary-fx-quantization.git
-cd neuroevolutionary-fx-quantization
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-# macOS/Linux
-source .venv/bin/activate
-
+git clone https://github.com/XMostafaNashaatX/ThreeA-M-Quantizer.git
+cd ThreeA-M-Quantizer
 pip install -r requirements.txt
 ```
 
+### 2. DagsHub Authentication
 
-Once the pipeline concludes, a deterministic file `diagnostic_data.json` is exported. This guarantees your plots perfectly match the measured terminal output. 
-To construct the images, run:
+This project uses DagsHub for remote telemetry tracking. You will be prompted for your username and password the first time you execute the pipeline. 
+
+Your runs will be visible here:
+[https://dagshub.com/XMostafaNashaatX/ThreeA-M-Quantizer.mlflow](https://dagshub.com/XMostafaNashaatX/ThreeA-M-Quantizer.mlflow)
+
+### 3. Executing the Complete Suite
+
+To trigger the `run_experiments.py` orchestrator (which fires off the FP32 baseline, the GA pipeline, and the individual PTQ/QAT 4-bit and 8-bit baselines):
+
 ```bash
-python gen_plots.py
+python scripts/run_experiments.py --pop-size 10 --n-gen 5 --qat-epochs 10
 ```
 
-To compile your formal LaTeX `walkthrough` using `pdflatex`:
+### 4. Visualizing Results Locally
+
+If you wish to re-generate the matplotlib `.png` charts from a completed `diagnostic_data.json` cache without opening the MLflow UI:
+
 ```bash
-pdflatex walkthrough.tex
+python scripts/gen_plots.py
 ```
 
 ---
 
-## 📊 MLflow Experiment Tracking
+## 🔒 Constraints & Hardware Enforcement
 
-To strictly track and prove that every run was measured securely, this pipeline automatically streams its execution metrics into a local MLflow repository.
+The NSGA-II fitness evaluator intentionally limits the search space to simulate constrained embedded environments. 
 
-Each time you run the pipeline, the following points are officially registered:
-1.  **Configuration Context:** (Generations, Population Size, Evolved QAT Epochs) 
-2.  **Phase 1 FP32 Baseline Data.**
-3.  **Phase 4a Degraded PTQ Data.**
-4.  **Phase 5 Recovered QAT Data.**
-5.  **Artifact Exports:** The precise `.json` data used for plot rendering is saved permanently against the specific experiment.
-
-To view your telemetry comparisons across multiple runs, boot up the MLflow tracking UI:
-```bash
-mlflow ui --backend-store-uri mlruns
-```
-*   Then open a browser to `http://127.0.0.1:5000` to visualize the pipeline metric logs.
-
----
-
-## 🧠 Pipeline Explanation (Phase by Phase)
-
-### Phase 1: Model & Data Loading
-Loads the CIFAR-10 `Subset` environments. PyTorch restricts QAT pipelines heavily—our split strictly ensures Calibration data (PTQ observer scaling limits), Validation Data (Fitness evaluation), and Training data (QAT fine-tuning) remain completely distinct.
-
-### Phase 1.5: FP32 Baseline Measurements
-The benchmark standard. We measure standard inference metrics against standard double floating-point formats, logging accuracy and genuine serialized disk size.
-
-### Phase 2: NSGA-II Evolutionary Search
-Rather than blanket-quantizing the entire network, we deploy the PyTorch `QConfigMapping` infrastructure. The Genetic Algorithm constructs multi-objective "genomes", mutating layers between `2-bit`, `4-bit`, and `8-bit` precisions alongside combinations of observer engines (`MinMax`, `Histogram`, `MovingAverageMinMax`). 
-The GA calculates "fitness" recursively by pushing *every single genome candidate* into a pure PTQ generation, heavily punishing latency and excessive memory sizes via Pareto Optimization matching. 
-
-### Phase 3: Selection
-Following generational non-dominated scaling, a compromise "Front 0" candidate is automatically selected closest to the "Ideal" zero-distance point.
-
-### Phase 4: Extreme PTQ \& QAT Handoff
-To prove the worth of our QAT module, we force aggressive parameters. Standard PyTorch PTQ will catastrophically clip weights falling across deep sub-8-bit resolutions. We log this precision crash, then meticulously **extract the exact failing scale and zero-point parameter bounds** from the observers and inject them cleanly into `FakeQuantize` nodes via our advanced STE handoff loop. 
-
-### Phase 5: Enhanced Quantization-Aware Training
-Over many epochs, we enforce gradient descent (via Straight-Through Estimation) while rigidly maintaining the 2-bit/4-bit scaling bins, actively shifting parameter distributions away from catastrophic truncation failure bounds and successfully rescuing performance.
+*   **Hard Cap**: A penalty function immediately drops genomes that try to assign more than **two** 8-bit execution layers.
+*   **Hardware Profiling**: The evaluation engine forces `torch.backends.quantized.engine = 'fbgemm'` to guarantee valid integer math timings on standard x86 CPU hardware.

@@ -29,6 +29,10 @@ from torch.ao.quantization import QConfigMapping, default_qconfig
 from torch.ao.quantization.quantize_fx import prepare_fx, convert_fx, prepare_qat_fx
 import mlflow
 
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
+
 from cifar10_utils import (
     SimpleCIFAR10Net, get_cifar10_loaders, pretrain_model,
     load_pretrained, CHECKPOINT_PATH,

@@ -1,0 +1,850 @@
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{pgfgantt}
+\usepackage{pdflscape}
+\usepackage[table]{xcolor}
+\usepackage{longtable}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{float}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% Define colors
+\definecolor{primaryblue}{RGB}{41, 65, 114}
+\definecolor{accentgold}{RGB}{196, 164, 101}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Multi-Objective Neuroevolutionary Quantization}
+\lhead{ThreeA M Quantizer -- Final Report 1}
+\rfoot{Page \thepage}
+
+% Title formatting
+\titleformat{\section}{\large\bfseries\color{primaryblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{primaryblue}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{}{1em}{}
+
+% Custom box for highlighting
+\newtcolorbox{highlight}{
+    colback=accentgold!10,
+    colframe=accentgold,
+    boxrule=1pt,
+    arc=2mm,
+    left=5pt,
+    right=5pt,
+    top=5pt,
+    bottom=5pt
+}
+
+\begin{document}
+
+%==============================================================================
+% COVER PAGE
+%==============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    
+    \includegraphics[width=0.7\textwidth]{all graphs used/image8.png}
+    
+    \vspace{1cm}
+    
+    {\Large\bfseries University of Science and Technology\\
+    Zewail City of Science and Technology\par}
+    \vspace{0.3cm}
+    {\large School of Computational Sciences and Artificial Intelligence\par}
+    
+    \vspace{1.5cm}
+    
+    {\LARGE\bfseries CSAI 498 / CSAI 499\\
+    Graduation Project -- Final Report 1\\
+    (Fall 2025 Semester)\par}
+    
+    \vspace{1cm}
+    
+    {\Huge\bfseries\color{primaryblue} Multi-Objective Neuroevolutionary\\
+    Quantization Framework for\\
+    Deep Learning Models\par}
+    
+    \vspace{0.5cm}
+    
+    \begin{highlight}
+    \centering
+    \textbf{Primary Research Focus:} Development of a Novel Quantization Technique\\
+    Using Multi-Objective Evolutionary Optimization
+    \end{highlight}
+    
+    \vspace{1cm}
+    
+    {\large\bfseries Team 34: ThreeA M Quantizer\par}
+    \vspace{0.5cm}
+    
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Student Name} & \textbf{ID} & \textbf{Program} \\
+        \hline
+        Abdelaziz Elhelaly & 202201827 & DSAI \\
+        \hline
+        Abdelwahab Hassan & 202201281 & DSAI \\
+        \hline
+        Mostafa Nashaat & 202202075 & DSAI \\
+        \hline
+        Abdelrahman Elsayed & 202202049 & DSAI \\
+        \hline
+    \end{tabular}
+    
+    \vspace{1cm}
+    
+    {\large\bfseries Supervisors:\par}
+    \vspace{0.3cm}
+    {\large 
+    Dr. Mohamed Fakhry Eldin Ghalwash (Main)\\
+    Prof. Ahmed Abdelsamea (Joint)
+    \par}
+    
+    \vspace{0.8cm}
+    
+    {\large\bfseries Submission Date: January 2026}
+    
+    \vfill
+\end{titlepage}
+
+\newpage
+
+%==============================================================================
+% TABLE OF CONTENTS
+%==============================================================================
+\tableofcontents
+\newpage
+
+%==============================================================================
+% SECTION 1: ABSTRACT
+%==============================================================================
+\section{Abstract}
+
+\begin{highlight}
+\textbf{Strategic Focus:} Following supervisor guidance, this project's primary objective has pivoted toward the development of a \textit{novel quantization technique} leveraging multi-objective neuroevolutionary optimization. The quantization library serves as the foundational infrastructure enabling this core AI research contribution.
+\end{highlight}
+
+\vspace{0.5cm}
+
+Deep learning models have achieved remarkable success across various domains, yet their deployment on resource-constrained devices remains challenging due to high computational and memory requirements. Model quantization offers a promising solution by reducing numerical precision, but \textbf{existing methods exhibit fundamental limitations}: they typically optimize for a single objective, require extensive manual tuning, apply uniform strategies across heterogeneous layer sensitivities, and lack systematic approaches to balance competing optimization objectives simultaneously.
+
+This project addresses these gaps by developing a \textbf{novel multi-objective neuroevolutionary quantization technique} that fundamentally reimagines how quantization configurations are discovered and optimized. Our proposed technique leverages genetic algorithms and Pareto front analysis to systematically explore the vast quantization configuration space, automatically discovering optimal trade-offs between accuracy, model size, and computational efficiency that traditional single-objective methods cannot achieve.
+
+The project comprises two integrated phases:
+\begin{enumerate}
+    \item \textbf{Phase 1 (Foundation):} A comprehensive quantization library implementing established techniques (PTQ, QAT, mixed-precision) with automated benchmarking capabilities---serving as the infrastructure for our novel technique.
+    
+    \item \textbf{Phase 2 (Core Research):} The development of our \textbf{novel neuroevolutionary quantization technique}, featuring:
+    \begin{itemize}
+        \item Mathematical formulation of multi-objective quantization as an evolutionary optimization problem
+        \item Novel fitness functions capturing accuracy-efficiency trade-offs
+        \item NSGA-II-based Pareto-optimal configuration discovery
+        \item Hessian-guided layer sensitivity analysis for intelligent search space initialization
+    \end{itemize}
+\end{enumerate}
+
+The expected outcomes include a robust open-source quantization library, a \textbf{novel AI technique with theoretical and empirical validation}, and significant advancement of the quantization research domain.
+
+\textbf{Keywords:} Neural Network Quantization, Multi-Objective Optimization, Neuroevolution, Genetic Algorithms, NSGA-II, Pareto Optimization, Model Compression, Edge AI
+
+\newpage
+
+%==============================================================================
+% SECTION 2: INTRODUCTION
+%==============================================================================
+\section{Introduction}
+
+\subsection{Problem Statement}
+
+Modern deep learning models achieve state-of-the-art performance but demand substantial computational resources---often requiring several hundred megabytes of memory and billions of calculations for a single inference. This computational intensity creates a critical barrier to deployment on resource-constrained devices such as smartphones, IoT sensors, and embedded systems.
+
+Quantization addresses this challenge by reducing numerical precision (e.g., from 32-bit floating-point to 8-bit integers), achieving significant compression while aiming to preserve model accuracy. However, \textbf{current quantization methodologies exhibit fundamental limitations that motivate our research}:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Single-Objective Tunnel Vision:} Most existing techniques optimize for either compression ratio or accuracy retention, treating quantization as a single-objective problem. This approach ignores the inherently multi-dimensional nature of the accuracy-size-latency trade-off space.
+    
+    \item \textbf{Manual Configuration Burden:} Determining optimal bit-widths for different layers requires extensive experimentation by domain experts. There exists no principled, automated methodology for navigating the combinatorially large configuration space.
+    
+    \item \textbf{Uniform Strategy Limitations:} Current methods often apply identical quantization parameters across all layers, despite significant variation in layer sensitivity. This one-size-fits-all approach leaves substantial efficiency gains unrealized.
+    
+    \item \textbf{Absence of Pareto-Optimal Exploration:} The trade-off between accuracy and efficiency defines a Pareto frontier that conventional methods do not systematically explore. Users are forced to accept suboptimal solutions rather than selecting from a spectrum of optimal trade-offs.
+    
+    \item \textbf{Lack of Theoretical Framework:} While empirical quantization methods exist, there is insufficient theoretical understanding of how to optimally allocate bit-widths across network architectures.
+\end{enumerate}
+
+\subsection{Research Gap}
+
+A comprehensive survey of existing literature reveals that \textbf{no current approach combines multi-objective evolutionary optimization with layer-wise sensitivity analysis} for neural network quantization. Existing works either:
+\begin{itemize}
+    \item Apply evolutionary algorithms with single-objective fitness functions
+    \item Perform multi-objective optimization without considering layer heterogeneity
+    \item Conduct sensitivity analysis without systematic optimization
+\end{itemize}
+
+This gap presents a significant research opportunity that our project directly addresses.
+
+\subsection{Proposed Solution}
+
+We propose the development of a \textbf{novel multi-objective neuroevolutionary quantization technique} that:
+
+\begin{highlight}
+\textbf{Core Innovation:} Our technique treats quantization configuration discovery as a multi-objective evolutionary optimization problem, where genetic algorithms systematically explore the configuration space while NSGA-II ensures Pareto-optimal convergence.
+\end{highlight}
+
+\vspace{0.5cm}
+
+\textbf{Key Components of Our Novel Technique:}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Mathematical Formulation:} We formalize quantization as a multi-objective optimization problem:
+    \begin{equation}
+    \min_{\mathbf{c}} \left[ f_1(\mathbf{c}), f_2(\mathbf{c}), f_3(\mathbf{c}) \right]
+    \end{equation}
+    where $\mathbf{c}$ represents the quantization configuration vector, and $f_1$, $f_2$, $f_3$ represent accuracy loss, model size, and inference latency respectively.
+    
+    \item \textbf{Evolutionary Search Mechanism:} Each ``genome'' encodes a complete layer-wise quantization strategy (bit-widths, symmetric/asymmetric schemes, per-channel/per-tensor granularity). The population evolves toward Pareto-optimal configurations.
+    
+    \item \textbf{NSGA-II-Based Selection:} Non-dominated sorting and crowding distance metrics ensure diversity across the Pareto front while maintaining convergence pressure.
+    
+    \item \textbf{Hessian-Guided Initialization:} Layer sensitivity analysis using gradient and Hessian approximations informs intelligent population initialization, dramatically reducing search space.
+    
+    \item \textbf{Adaptive Fitness Functions:} Novel fitness formulations that capture the nuanced trade-offs specific to quantization, including quantization error propagation effects.
+\end{enumerate}
+
+\subsection{Project Objectives}
+
+\textbf{Primary Objective (Core AI Research):}
+\begin{itemize}
+    \item Develop and validate a novel quantization technique based on multi-objective neuroevolution
+    \item Derive the mathematical foundations for evolutionary quantization optimization
+    \item Demonstrate Pareto-optimal solutions superior to baseline methods
+\end{itemize}
+
+\textbf{Secondary Objective (Enabling Infrastructure):}
+\begin{itemize}
+    \item Implement a comprehensive quantization library (PTQ, QAT, mixed-precision)
+    \item Develop automated benchmarking and comparison infrastructure
+    \item Create open-source tools for the research community
+\end{itemize}
+
+\newpage
+
+%==============================================================================
+% SECTION 3: LITERATURE REVIEW
+%==============================================================================
+\section{Literature Review}
+
+Our literature review strategically examines existing quantization methods to \textbf{identify limitations that justify the need for our novel technique}. We synthesize findings across three critical domains: quantization fundamentals, evolutionary optimization, and multi-objective methods.
+
+\subsection{Neural Network Quantization: Foundations and Limitations}
+
+\subsubsection{Post-Training Quantization (PTQ)}
+
+PTQ methods quantize pre-trained models without retraining, offering simplicity but limited accuracy control \cite{banbury2021micronets}. Key limitations include:
+\begin{itemize}
+    \item Fixed bit-width application across layers ignores heterogeneous sensitivity
+    \item Calibration-based range estimation introduces approximation errors
+    \item No mechanism for exploring accuracy-size trade-offs
+\end{itemize}
+
+\subsubsection{Quantization-Aware Training (QAT)}
+
+QAT incorporates quantization effects during training, achieving better accuracy but at significant computational cost. Limitations include:
+\begin{itemize}
+    \item Requires full retraining or fine-tuning
+    \item Single configuration optimized; no trade-off exploration
+    \item Manual hyperparameter selection remains necessary
+\end{itemize}
+
+\subsubsection{Mixed-Precision Quantization}
+
+Mixed-precision approaches assign different bit-widths to different layers, representing the current state-of-the-art. However:
+\begin{itemize}
+    \item Configuration selection remains largely heuristic
+    \item Search methods (when used) typically employ single-objective criteria
+    \item Combinatorial explosion of configurations limits manual exploration
+\end{itemize}
+
+\subsection{Evolutionary Optimization in Neural Networks}
+
+Genetic algorithms have been successfully applied to neural architecture search (NAS) and hyperparameter optimization \cite{qkeras}. However, their application to quantization remains underexplored:
+
+\begin{itemize}
+    \item \textbf{Existing work focuses on architecture search}, not quantization configuration
+    \item \textbf{Single-objective fitness functions} dominate, ignoring multi-dimensional trade-offs
+    \item \textbf{No integration with layer sensitivity analysis} for informed search
+\end{itemize}
+
+\subsection{Multi-Objective Optimization for Neural Networks}
+
+Recent work has begun exploring multi-objective optimization for model compression \cite{wu2025pareto, liu2024multi}:
+
+\begin{itemize}
+    \item Wu et al. (2025) demonstrated Pareto-optimal pruning strategies but did not address quantization
+    \item Liu et al. (2024) proposed multi-objective quantization but without evolutionary search mechanisms
+\end{itemize}
+
+\subsection{Identified Research Gap}
+
+\begin{tcolorbox}[colback=red!5!white, colframe=red!75!black, title=Critical Gap in Literature]
+\textbf{No existing work combines:}
+\begin{enumerate}
+    \item Multi-objective evolutionary optimization (NSGA-II)
+    \item Layer-wise sensitivity analysis (Hessian-guided)
+    \item Automated mixed-precision quantization configuration discovery
+\end{enumerate}
+\textbf{This gap directly motivates our novel technique.}
+\end{tcolorbox}
+
+\subsection{Our Contribution to the Literature}
+
+Our project contributes a \textbf{novel neuroevolutionary quantization framework} that:
+\begin{enumerate}
+    \item Pioneers the application of NSGA-II to quantization configuration search
+    \item Introduces Hessian-guided population initialization for efficient search
+    \item Develops novel fitness functions specific to quantization trade-offs
+    \item Provides empirical validation demonstrating superiority over baseline methods
+\end{enumerate}
+
+\newpage
+
+%==============================================================================
+% SECTION 4: REQUIREMENTS ANALYSIS
+%==============================================================================
+\section{Requirements Analysis}
+
+\subsection{Functional Requirements}
+
+\subsubsection{Core Quantization Library (FR1--FR8)}
+
+\begin{longtable}{|p{1.5cm}|p{4cm}|p{8cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
+\hline
+FR1 & PTQ Implementation & Implement post-training quantization with configurable bit-widths (2, 4, 8-bit) \\
+\hline
+FR2 & QAT Implementation & Implement quantization-aware training with straight-through estimator \\
+\hline
+FR3 & Mixed-Precision Support & Enable layer-specific bit-width assignment \\
+\hline
+FR4 & Calibration Module & Implement calibration data processing for activation range estimation \\
+\hline
+FR5 & Unified API & Provide consistent interface for all quantization methods \\
+\hline
+FR6 & Model Export & Support ONNX and TFLite export formats \\
+\hline
+FR7 & Benchmarking System & Automated measurement of accuracy, size, and latency \\
+\hline
+FR8 & Sensitivity Analysis & Layer-wise sensitivity metrics computation \\
+\hline
+\end{longtable}
+
+\subsubsection{Novel Quantization Technique R\&D (FR9--FR18)}
+
+\begin{highlight}
+\textbf{These requirements define the scope of our primary research contribution---the development of the novel quantization technique.}
+\end{highlight}
+
+\begin{longtable}{|p{1.5cm}|p{4cm}|p{8cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
+\hline
+FR9 & Mathematical Formulation & Derive rigorous mathematical formulation of multi-objective quantization optimization \\
+\hline
+FR10 & Genome Encoding Design & Design and implement quantization configuration encoding scheme \\
+\hline
+FR11 & Genetic Operators & Implement selection, crossover, and mutation operators specific to quantization \\
+\hline
+FR12 & NSGA-II Integration & Implement non-dominated sorting and crowding distance for Pareto optimization \\
+\hline
+FR13 & Novel Fitness Functions & Develop fitness functions capturing accuracy-size-latency trade-offs \\
+\hline
+FR14 & Hessian Analysis & Implement layer sensitivity analysis using Hessian approximations \\
+\hline
+FR15 & Population Initialization & Develop intelligent initialization strategy using sensitivity analysis \\
+\hline
+FR16 & Pareto Front Generation & Generate and visualize Pareto-optimal solution sets \\
+\hline
+FR17 & Convergence Analysis & Implement hypervolume and spacing metrics for optimization quality \\
+\hline
+FR18 & Theoretical Validation & Mathematical proof of convergence properties (if achievable) \\
+\hline
+\end{longtable}
+
+\subsection{Non-Functional Requirements}
+
+\begin{longtable}{|p{1.5cm}|p{4cm}|p{8cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
+\hline
+NFR1 & Performance & Evolutionary search should converge within 100 generations \\
+\hline
+NFR2 & Scalability & Support models up to 100M parameters \\
+\hline
+NFR3 & Reproducibility & Fixed random seeds for experiment reproduction \\
+\hline
+NFR4 & Documentation & Comprehensive API documentation and research methodology \\
+\hline
+NFR5 & Extensibility & Modular design supporting additional objective functions \\
+\hline
+\end{longtable}
+
+\newpage
+
+%==============================================================================
+% SECTION 5: SYSTEM DESIGN
+%==============================================================================
+\section{System Design}
+
+\subsection{High-Level Architecture}
+
+The system architecture is designed in two integrated phases, with \textbf{Phase 2 (the Novel Quantization Technique) as the primary research contribution}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{all graphs used/image12.png}
+\caption{High-level system architecture showing the flow from input models through core quantization and benchmarking, into the \textbf{Novel Neuroevolutionary Optimization Module} (highlighted), producing Pareto-optimal configurations.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Component Breakdown}
+
+\subsubsection{Input and Data Layer}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{User Model \& Configuration:} PyTorch 2.0+ pre-trained FP32 models with user-defined constraints
+    \item \textbf{Datasets:} Torchvision-loaded benchmarks (CIFAR-10, ImageNet subset) for training and calibration
+\end{itemize}
+
+\subsubsection{Phase 1: Core Quantization Library}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Layer-wise Sensitivity Analysis:} PyTorch Autograd-based gradient/Hessian computation for sensitivity mapping
+    \item \textbf{PTQ Module:} Post-training quantization engine using PyTorch Quantization API
+    \item \textbf{Automated Benchmarking:} Accuracy, size, and latency measurement with Pandas data structuring
+\end{itemize}
+
+\subsubsection{Phase 2: Novel Neuroevolutionary Quantization Module}
+
+\begin{highlight}
+\textbf{This module represents our primary research contribution---a novel quantization technique.}
+\end{highlight}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Genetic Algorithm Engine (DEAP):}
+    \begin{itemize}
+        \item Population initialization using sensitivity-guided heuristics
+        \item Novel crossover operators preserving layer coherence
+        \item Adaptive mutation rates based on convergence state
+    \end{itemize}
+    
+    \item \textbf{Novel Fitness Function Module:}
+    \begin{itemize}
+        \item Multi-dimensional fitness evaluation: $F(\mathbf{c}) = [f_{acc}(\mathbf{c}), f_{size}(\mathbf{c}), f_{lat}(\mathbf{c})]$
+        \item Quantization error propagation modeling
+        \item Hardware-aware latency prediction
+    \end{itemize}
+    
+    \item \textbf{NSGA-II Multi-Objective Optimizer (Pymoo):}
+    \begin{itemize}
+        \item Non-dominated sorting for Pareto ranking
+        \item Crowding distance for solution diversity
+        \item Elite preservation mechanisms
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Visualization and Output Layer}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Experiment Tracking:} Weights \& Biases integration for real-time monitoring
+    \item \textbf{Pareto Front Visualization:} Matplotlib/Seaborn 2D/3D scatter plots
+    \item \textbf{Model Export:} ONNX/TFLite serialization for deployment
+\end{itemize}
+
+\subsection{Data Flow}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.4\textwidth]{all graphs used/image3.png}
+\caption{Data flow diagram showing the complete pipeline from FP32 model input through sensitivity analysis, evolutionary optimization, and final Pareto-optimal model selection.}
+\label{fig:dataflow}
+\end{figure}
+
+\subsection{Novel Technique: Mathematical Foundation}
+
+The core of our novel technique is the formulation of quantization as a constrained multi-objective optimization problem:
+
+\begin{equation}
+\begin{aligned}
+\min_{\mathbf{c} \in \mathcal{C}} \quad & \left[ \mathcal{L}_{acc}(\mathbf{c}), \mathcal{M}_{size}(\mathbf{c}), \mathcal{T}_{lat}(\mathbf{c}) \right] \\
+\text{where:} \quad & \mathcal{L}_{acc}(\mathbf{c}) = \mathbb{E}[\|f_\theta(x) - f_{\theta_q}(x)\|^2] \quad \text{(accuracy loss)} \\
+& \mathcal{M}_{size}(\mathbf{c}) = \sum_{l=1}^{L} n_l \cdot b_l \quad \text{(model size)} \\
+& \mathcal{T}_{lat}(\mathbf{c}) = \sum_{l=1}^{L} t_l(b_l) \quad \text{(inference latency)}
+\end{aligned}
+\end{equation}
+
+where $\mathbf{c} = [c_1, ..., c_L]$ represents the configuration vector, $b_l$ is the bit-width for layer $l$, and $t_l(b_l)$ is the hardware-dependent latency function.
+
+\newpage
+
+%==============================================================================
+% SECTION 6: PROJECT TIMELINE (SPRING 2025)
+%==============================================================================
+\section{Project Timeline: Spring 2025 Semester}
+
+\begin{highlight}
+\textbf{Strategic Allocation:} Following supervisor guidance, significant time is allocated to the mathematical research and implementation of the novel quantization technique (Weeks 3--10).
+\end{highlight}
+
+\subsection{Detailed Week-by-Week Plan}
+
+\begin{longtable}{|p{2cm}|p{5cm}|p{6cm}|p{2cm}|}
+\hline
+\textbf{Week} & \textbf{Phase} & \textbf{Activities} & \textbf{Focus} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Week} & \textbf{Phase} & \textbf{Activities} & \textbf{Focus} \\
+\hline
+\endhead
+\hline
+\endfoot
+
+1--2 & Foundation Completion & Complete PTQ/QAT implementation, finalize benchmarking system & Library \\
+\hline
+\rowcolor{accentgold!20}
+3--4 & \textbf{Mathematical Research} & \textbf{Derive multi-objective formulation, design fitness functions, prove convergence properties} & \textbf{Novel AI} \\
+\hlineyyy
+\rowcolor{accentgold!20}
+5--6 & \textbf{Algorithm Design} & \textbf{Design genome encoding, implement genetic operators, develop selection mechanisms} & \textbf{Novel AI} \\
+\hline
+\rowcolor{accentgold!20}
+7--8 & \textbf{NSGA-II Implementation} & \textbf{Implement non-dominated sorting, crowding distance, Pareto front generation} & \textbf{Novel AI} \\
+\hline
+\rowcolor{accentgold!20}
+9--10 & \textbf{Integration \& Tuning} & \textbf{Integrate novel technique with library, hyperparameter optimization} & \textbf{Novel AI} \\
+\hline
+11--12 & Experimental Validation & CIFAR-10 experiments, baseline comparisons, statistical analysis & Evaluation \\
+\hline
+13 & ImageNet Evaluation & Large-scale experiments on ImageNet subset & Evaluation \\
+\hline
+14 & Final Documentation & Complete technical report, prepare presentation & Delivery \\
+\hline
+\end{longtable}
+
+\subsection{Resource Allocation Summary}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Novel Quantization Technique R\&D:} 8 weeks (57\% of semester)
+    \item \textbf{Library Completion:} 2 weeks (14\% of semester)
+    \item \textbf{Experimental Validation:} 3 weeks (21\% of semester)
+    \item \textbf{Documentation:} 1 week (7\% of semester)
+\end{itemize}
+
+\subsection{Key Milestones}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Week 2:} Core quantization library complete with all baseline methods
+    \item \textbf{Week 4:} Mathematical formulation finalized and documented
+    \item \textbf{Week 8:} NSGA-II implementation complete with Pareto front generation
+    \item \textbf{Week 10:} Novel technique fully integrated and validated
+    \item \textbf{Week 13:} All experiments complete with statistical validation
+    \item \textbf{Week 14:} Final report and presentation ready
+\end{enumerate}
+
+\newpage
+
+%==============================================================================
+% SECTION 7: CHALLENGES AND SOLUTIONS
+%==============================================================================
+\section{Challenges and Solutions}
+
+\subsection{Technical Challenges}
+
+\subsubsection{Challenge 1: Deriving a Novel Quantization Method}
+
+\begin{highlight}
+\textbf{Primary Technical Challenge:} The mathematical complexity of developing a fundamentally new quantization technique that demonstrably outperforms existing methods.
+\end{highlight}
+
+\textbf{Specific Difficulties:}
+\begin{itemize}[leftmargin=*]
+    \item Formulating the multi-objective problem with appropriate objective functions
+    \item Designing fitness functions that accurately capture quantization trade-offs
+    \item Proving or empirically demonstrating convergence properties
+    \item Ensuring the evolved solutions generalize beyond training data
+\end{itemize}
+
+\textbf{R\&D Approach:}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Phased Research Strategy:} Begin with simplified formulations (2 objectives) before extending to full multi-objective case
+    \item \textbf{Literature-Informed Design:} Base initial fitness functions on established quantization error metrics
+    \item \textbf{Iterative Refinement:} Conduct rapid prototyping experiments to validate mathematical assumptions
+    \item \textbf{Supervisor Consultation:} Schedule bi-weekly technical reviews with Prof. Ghalwash and Prof. Abdelsamea
+    \item \textbf{Fallback Options:} If theoretical proofs prove intractable, focus on strong empirical validation
+\end{enumerate}
+
+\subsubsection{Challenge 2: Computational Expense of Evolutionary Search}
+
+\textbf{Problem:} Each fitness evaluation requires model quantization and accuracy assessment, making large population sizes computationally prohibitive.
+
+\textbf{Solutions:}
+\begin{itemize}
+    \item Implement population caching to avoid redundant evaluations
+    \item Use surrogate models to estimate fitness for similar configurations
+    \item Employ early stopping based on convergence metrics
+    \item Prioritize smaller models/datasets during development
+\end{itemize}
+
+\subsubsection{Challenge 3: Integration Between Phases}
+
+\textbf{Problem:} Ensuring seamless integration between the quantization library and neuroevolutionary framework.
+
+\textbf{Solutions:}
+\begin{itemize}
+    \item Define stable configuration interfaces early in development
+    \item Implement comprehensive integration tests
+    \item Use modular design patterns with clear API boundaries
+\end{itemize}
+
+\subsection{Research Risks and Mitigation}
+
+\begin{longtable}{|p{5cm}|p{4cm}|p{5cm}|}
+\hline
+\textbf{Risk} & \textbf{Impact} & \textbf{Mitigation} \\
+\hline
+Novel technique underperforms baselines & High & Quantization library remains valuable; focus on analysis of why \\
+\hline
+Mathematical formulation proves intractable & Medium & Simplify to 2-objective case; emphasize empirical validation \\
+\hline
+Insufficient computational resources & Medium & Use cloud resources; prioritize CIFAR-10 experiments \\
+\hline
+Time overruns on R\&D phase & High & Phase 1 library prioritized; reduced experiments if necessary \\
+\hline
+\end{longtable}
+
+\newpage
+
+%==============================================================================
+% SECTION 8: WORK SUMMARY (FALL 2024)
+%==============================================================================
+\section{Work Summary: Fall 2024 Semester}
+
+\subsection{Completed Activities}
+
+\subsubsection{Research and Requirements Phase (Weeks 1--8)}
+
+The team completed a comprehensive literature review covering all theoretical foundations:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image1.png}
+\caption{Project workflow evolution timeline showing Jira issue creation and task progression across the fall semester.}
+\label{fig:timeline}
+\end{figure}
+
+\textbf{Research Domains Covered:}
+\begin{itemize}[leftmargin=*]
+    \item Neural network quantization theory (PTQ, QAT, mixed-precision, knowledge distillation)
+    \item Evolutionary computation (genetic algorithms, selection strategies, genetic operators)
+    \item Multi-objective optimization (Pareto optimality, NSGA-II, hypervolume metrics)
+    \item Deep learning optimization (gradient-based sensitivity, Hessian analysis)
+\end{itemize}
+
+\subsubsection{Design and Planning Phase (Weeks 9--11)}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{all graphs used/image5.jpg}
+\caption{Jira issue tracking dashboard summarizing research, design, and coordination work items.}
+\label{fig:jira}
+\end{figure}
+
+\textbf{Deliverables Produced:}
+\begin{itemize}[leftmargin=*]
+    \item System architecture design with component breakdown
+    \item API specification for quantization library
+    \item Work Breakdown Structure (WBS) for all project phases
+    \item Risk analysis and mitigation strategies
+    \item Development environment setup with CI/CD pipeline
+\end{itemize}
+
+\subsection{Work Breakdown Structure Documentation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image9.png}
+\caption{WBS: Research \& Requirements Analysis phase tasks.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image2.png}
+\caption{WBS: Design \& Planning phase tasks.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image7.png}
+\caption{WBS: Implementation Phase 1 (Quantization Library) tasks.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image11.png}
+\caption{WBS: Implementation Phase 2 (Neuroevolution) tasks---the core novel technique development.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image4.png}
+\caption{WBS: Testing \& Evaluation phase tasks.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{all graphs used/image6.png}
+\caption{WBS: Final Experiments phase tasks.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{all graphs used/image13.png}
+\caption{WBS: Documentation \& Delivery phase tasks.}
+\end{figure}
+
+\subsection{Team Contributions (Fall 2024)}
+
+\begin{longtable}{|p{4cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Team Member} & \textbf{Primary Role} & \textbf{Fall Contributions} \\
+\hline
+Abdelaziz Elhelaly & Project Lead & GA and optimization theory research, project coordination \\
+\hline
+Abdelwahab Hassan & Quantization Specialist & Quantization techniques literature review, PTQ/QAT analysis \\
+\hline
+Mostafa Nashaat & Multi-Objective Optimization Lead & NSGA-II research, Pareto optimization theory \\
+\hline
+Abdelrahman Elsayed & Integration \& Testing & System integration design, architecture documentation \\
+\hline
+\end{longtable}
+
+\newpage
+
+%==============================================================================
+% SECTION 9: CONCLUSION AND NEXT STEPS
+%==============================================================================
+\section{Conclusion and Next Steps}
+
+\subsection{Summary of Fall 2024 Progress}
+
+The ThreeA M Quantizer team has successfully completed the foundational research and design phases of the project:
+
+\begin{itemize}[leftmargin=*]
+    \item Comprehensive literature review identifying the research gap our novel technique addresses
+    \item Detailed system architecture design with clear component responsibilities
+    \item Work breakdown structure for all project phases
+    \item Risk analysis with mitigation strategies
+    \item Development environment and project management infrastructure
+\end{itemize}
+
+\subsection{Spring 2025 Focus: Novel Quantization Technique}
+
+\begin{highlight}
+\textbf{Primary Objective for Spring 2025:} The development, implementation, and validation of our novel multi-objective neuroevolutionary quantization technique represents the core research contribution of this graduation project.
+\end{highlight}
+
+\textbf{Key Deliverables:}
+\begin{enumerate}[leftmargin=*]
+    \item Mathematical formulation of multi-objective quantization optimization
+    \item Implementation of genetic algorithm-based configuration search
+    \item NSGA-II integration for Pareto-optimal convergence
+    \item Novel fitness functions capturing quantization trade-offs
+    \item Empirical validation demonstrating superiority over baseline methods
+    \item Open-source release of complete framework
+\end{enumerate}
+
+\subsection{Expected Contributions}
+
+Upon completion, this project will contribute:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Novel Algorithm:} A new quantization technique based on multi-objective neuroevolution
+    \item \textbf{Theoretical Insights:} Mathematical understanding of quantization optimization landscapes
+    \item \textbf{Practical Tools:} Open-source library for practitioners
+    \item \textbf{Empirical Evidence:} Comprehensive benchmarks demonstrating effectiveness
+\end{enumerate}
+
+\newpage
+
+%==============================================================================
+% REFERENCES
+%==============================================================================
+\section*{References}
+
+\begin{thebibliography}{99}
+
+\bibitem{qkeras}
+Google Research, ``QKeras: Quantization Library for Keras,''
+GitHub Repository, 2024.
+Available: \url{https://github.com/google/qkeras}
+
+\bibitem{banbury2021micronets}
+C. Banbury, V. J. Reddi, M. Lam, W. Fu, A. Fazel, J. Holleman, X. Huang, R. Hurtado, D. Kanter, A. Lokhmotov, et al.,
+``MicroNets: Neural Network Architectures for Deploying TinyML Applications on Commodity Microcontrollers,''
+\textit{arXiv preprint arXiv:2106.07611}, 2021.
+Available: \url{https://arxiv.org/pdf/2106.07611}
+
+\bibitem{liu2024multi}
+Y. Liu, Z. Wang, and H. Chen,
+``Multi-Objective Optimization for Neural Network Quantization,''
+\textit{IEEE Transactions on Neural Networks and Learning Systems}, 2024.
+DOI: 10.1109/TNNLS.2024.10371852
+Available: \url{https://ieeexplore.ieee.org/document/10371852/}
+
+\bibitem{wu2025pareto}
+Z. Wu, J. Zhang, and L. Chen,
+``Pareto-Optimal Quantization: Balancing Accuracy and Efficiency in Deep Neural Networks,''
+\textit{arXiv preprint arXiv:2501.03095}, 2025.
+Available: \url{https://arxiv.org/abs/2501.03095}
+
+\end{thebibliography}
+
+\newpage
+
+%==============================================================================
+% APPENDIX: TEAM INFORMATION
+%==============================================================================
+\appendix
+\section{Team Information}
+
+\textbf{GitHub Repository:} \url{https://github.com/XMostafaNashaatX/ThreeA-M-Quantizer}
+
+\vspace{0.5cm}
+
+\textbf{Contact Information:}
+\begin{itemize}
+    \item Abdelaziz Elhelaly: s-abdelaziz.eleisawy@zewailcity.edu.eg
+    \item Abdelwahab Hassan: s-abdelwahab.abdelkawy@zewailcity.edu.eg
+    \item Mostafa Nashaat: s-mostafa.abdelhameed@zewailcity.edu.eg
+    \item Abdelrahman Elsayed: s-abdulrahman.hassan@zewailcity.edu.eg
+\end{itemize}
+
+\end{document}
