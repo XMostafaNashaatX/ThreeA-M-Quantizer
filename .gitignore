@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyTorch models and state dicts
+*.pt
+*.pth
+
+# ONNX / Model artifacts
+*.onnx
+*.data
+
+# MLflow tracking
+mlruns/
+
+# Datasets
+data/
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.gz
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
