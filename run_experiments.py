@@ -42,9 +42,7 @@ from evolution import run_nsga2, select_best_compromise
 from handoff import perform_handoff
 from qat_trainer import QATTrainer
 
-TRACKING_URI = f"file:///{os.path.abspath('mlruns')}"
-
-
+import dagshub
 # ══════════════════════════════════════════════════════════════════════
 # Plot helpers
 # ══════════════════════════════════════════════════════════════════════
@@ -175,10 +173,12 @@ def _measure_pytorch_latency(model, n_warmup: int = 50, n_runs: int = 200) -> fl
 def run_full_pipeline(fp32_model, calib_loader, val_loader, qat_train_loader,
                       layer_info, device, args, fp32_acc, fp32_size, fp32_latency):
     print("\n" + "=" * 70)
-    print("  EXP 1: FULL NEUROEVOLUTIONARY PIPELINE (GA 4/8-bit → QAT)")
+    print("  EXP 1: FULL NEUROEVOLUTIONARY PIPELINE (GA 4/8-bit -> QAT)")
     print("=" * 70)
 
     with mlflow.start_run(run_name="full-pipeline"):
+        if args.mlflow_tag:
+            mlflow.set_tag("update_version", args.mlflow_tag)
         mlflow.log_params({
             "experiment_type": "full-pipeline", "model": "SimpleCIFAR10Net",
             "bit_width_choices": str(BIT_WIDTH_CHOICES),
@@ -313,12 +313,14 @@ def _get_custom_qconfig(bit_width):
 # Plain PTQ Baseline
 # ══════════════════════════════════════════════════════════════════════
 
-def run_plain_ptq(fp32_model, calib_loader, val_loader, device, bit_width,
+def run_plain_ptq(fp32_model, calib_loader, val_loader, device, args, bit_width,
                   fp32_acc, fp32_size, fp32_latency):
     tag = f"plain-ptq-{bit_width}bit"
     print(f"\n{'=' * 70}\n  EXP: {tag.upper()}\n{'=' * 70}")
 
     with mlflow.start_run(run_name=tag):
+        if args.mlflow_tag:
+            mlflow.set_tag("update_version", args.mlflow_tag)
         mlflow.log_params({
             "experiment_type": "plain_ptq", "bit_width": bit_width,
         })
@@ -368,6 +370,8 @@ def run_plain_qat(fp32_model, calib_loader, val_loader, qat_train_loader,
     print(f"\n{'=' * 70}\n  EXP: {tag.upper()}\n{'=' * 70}")
 
     with mlflow.start_run(run_name=tag):
+        if args.mlflow_tag:
+            mlflow.set_tag("update_version", args.mlflow_tag)
         mlflow.log_params({
             "experiment_type": "plain_qat", "bit_width": bit_width,
             "pop_size": args.pop_size, "n_gen": args.n_gen, "qat_epochs": args.qat_epochs,
@@ -431,6 +435,7 @@ def main():
     parser.add_argument("--pop-size", type=int, default=10, help="NSGA-II Population Size")
     parser.add_argument("--n-gen", type=int, default=5, help="NSGA-II Total Generations")
     parser.add_argument("--qat-epochs", type=int, default=10, help="QAT Fine-tuning Epochs")
+    parser.add_argument("--mlflow-tag", type=str, default="", help="Tag for this MLflow run (e.g. 'strict-4bit')")
     args = parser.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -438,7 +443,7 @@ def main():
         torch.backends.quantized.engine = "fbgemm"
 
     print("=" * 70)
-    print("  PYTORCH FX QUANTIZATION EXPERIMENT SUITE — 5 Experiments")
+    print("  PYTORCH FX QUANTIZATION EXPERIMENT SUITE - 5 Experiments")
     print(f"  Device: {device} | QAT epochs: {args.qat_epochs}")
     print("=" * 70)
 
@@ -457,8 +462,9 @@ def main():
     fp32_latency = _measure_pytorch_latency(fp32_model)
     print(f"  FP32 PyTorch: Acc={fp32_acc*100:.2f}% | Size={fp32_size:.4f}MB | Lat={fp32_latency:.3f}ms")
 
-    # MLflow
-    mlflow.set_tracking_uri(TRACKING_URI)
+    # MLflow / DagsHub Remote Tracking Synchronization
+    print("\n  Synchronizing with DagsHub MLflow server...")
+    dagshub.init("ThreeA-M-Quantizer", "XMostafaNashaatX", mlflow=True)
     mlflow.set_experiment("cifar10-pytorch-fx-quantization")
 
     results = {}
@@ -471,7 +477,7 @@ def main():
 
     # 4-bit Uniform
     results["Plain PTQ (4-bit)"] = run_plain_ptq(
-        copy.deepcopy(fp32_model), calib_loader, val_loader, device, 4,
+        copy.deepcopy(fp32_model), calib_loader, val_loader, device, args, 4,
         fp32_acc, fp32_size, fp32_latency)
 
     results["Plain QAT (4-bit)"] = run_plain_qat(
@@ -480,7 +486,7 @@ def main():
 
     # 8-bit Uniform
     results["Plain PTQ (8-bit)"] = run_plain_ptq(
-        copy.deepcopy(fp32_model), calib_loader, val_loader, device, 8,
+        copy.deepcopy(fp32_model), calib_loader, val_loader, device, args, 8,
         fp32_acc, fp32_size, fp32_latency)
 
     # Exp 5: Plain QAT 8-bit
@@ -492,7 +498,7 @@ def main():
     print(f"  {'-'*20} {'-'*10} {'-'*12} {'-'*14}")
     for name, r in results.items():
         print(f"  {name:<20s} {r['acc']*100:>9.2f}% {r['size']:>12.4f} {r['lat']:>14.4f}")
-    print(f"\n  mlflow ui --backend-store-uri mlruns → http://127.0.0.1:5000")
+    print(f"\n  mlflow ui --backend-store-uri mlruns -> http://127.0.0.1:5000")
 
 
 if __name__ == "__main__":
